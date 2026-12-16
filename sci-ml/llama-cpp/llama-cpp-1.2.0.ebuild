@@ -80,9 +80,11 @@ DEPEND="${CDEPEND}
 RDEPEND="${CDEPEND}
 	dev-python/numpy
 	opencl? ( dev-libs/opencl-icd-loader )
-	vulkan? ( media-libs/vulkan-loader )
+	vulkan? ( media-libs/vulkan-loader media-libs/shaderc )
 "
-BDEPEND="media-libs/shaderc"
+PATCHES=(
+	"${FILESDIR}/${PN}-system-shaderc.patch"
+)
 
 pkg_setup() {
 	if use rocm; then
@@ -123,6 +125,7 @@ src_configure() {
 		-DGGML_OPENCL=$(usex opencl)
 		-DGGML_OPENMP=$(usex openmp)
 		-DGGML_VULKAN=$(usex vulkan)
+		-DGGML_VULKAN_SHADERC_SYSTEM=ON
 
 		# avoid clashing with whisper.cpp
 		-DCMAKE_INSTALL_LIBDIR="${EPREFIX}/usr/$(get_libdir)/llama.cpp"
